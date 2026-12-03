@@ -173,6 +173,48 @@ EOF
 
 jgroovy = <<'EOF'
 import jenkins.model.Jenkins
+import hudson.model.FreeStyleProject
+import hudson.model.labels.LabelAtom
+import hudson.plugins.powershell.PowerShell
+import hudson.plugins.timestamper.TimestamperBuildWrapper
+import hudson.tasks.BatchFile
+
+folder = Jenkins.instance.getItem('dump-environment')
+
+project = new FreeStyleProject(folder, 'windows-wslc')
+project.assignedLabel = new LabelAtom('windows')
+project.buildWrappersList.add(new TimestamperBuildWrapper())
+project.buildersList.add(new PowerShell(
+'''\
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+trap {
+    Write-Output "ERROR: $_"
+    Write-Output (($_.ScriptStackTrace -split '\\r?\\n') -replace '^(.*)$','ERROR: $1')
+    Write-Output (($_.Exception.ToString() -split '\\r?\\n') -replace '^(.*)$','ERROR EXCEPTION: $1')
+    Exit 1
+}
+
+function Write-Title($title) {
+    Write-Host "`n#`n# $title`n"
+}
+
+Write-Title 'wslc version'
+wslc --version
+
+Write-Title 'wslc run hello-world'
+wslc run --rm hello-world
+if ($LASTEXITCODE) {
+    throw "wslc run hello-world failed with exit code $LASTEXITCODE"
+}
+''', true, true, null))
+
+folder.add(project, project.name)
+EOF
+
+jgroovy = <<'EOF'
+import jenkins.model.Jenkins
 import org.jenkinsci.plugins.workflow.job.WorkflowJob
 import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition
 

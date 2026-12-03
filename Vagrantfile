@@ -84,6 +84,7 @@ Vagrant.configure('2') do |config|
   config.vm.define :windows do |config|
     config.vm.provider :libvirt do |lv, config|
       lv.memory = 4096
+      lv.nested = true
       config.vm.synced_folder '.', '/vagrant', type: 'smb', smb_username: ENV['USER'], smb_password: ENV['VAGRANT_SMB_PASSWORD']
     end
     config.vm.box = 'windows-2025-uefi-amd64'
@@ -93,8 +94,10 @@ Vagrant.configure('2') do |config|
     config.vm.provision :shell, inline: "echo '#{config_gitlab_ip} #{config_gitlab_fqdn}' | Out-File -Encoding ASCII -Append c:/Windows/System32/drivers/etc/hosts"
     config.vm.provision :shell, path: 'windows/ps.ps1', args: 'provision-chocolatey.ps1'
     config.vm.provision :shell, path: 'windows/ps.ps1', args: 'provision-containers-feature.ps1'
+    config.vm.provision :shell, path: 'windows/ps.ps1', args: 'provision-virtual-machine-platform-feature.ps1'
     config.vm.provision :shell, inline: "echo 'Rebooting...'", reboot: true
     config.vm.provision :shell, path: 'windows/ps.ps1', args: 'provision-base.ps1'
+    config.vm.provision :shell, path: 'windows/ps.ps1', args: 'provision-wsl.ps1'
     config.vm.provision :shell, path: 'windows/ps.ps1', args: ['provision-docker-ce.ps1', config_windows_fqdn]
     config.vm.provision :shell, path: 'windows/ps.ps1', args: 'provision-docker-compose.ps1'
     config.vm.provision :shell, path: 'windows/ps.ps1', args: 'provision-docker-reg.ps1'
