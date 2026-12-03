@@ -51,21 +51,29 @@ If you want to use LDAP for user authentication, you have to:
 1. have [rgl/windows-domain-controller-vagrant](https://github.com/rgl/windows-domain-controller-vagrant) up and running at `../windows-domain-controller-vagrant`.
 1. uncomment the `config_authentication='ldap'` line inside [provision.sh](provision.sh).
 
-Run `vagrant up --no-destroy-on-error jenkins` to launch the controller. See its output to known how to login at the
-[local Jenkins home page](https://jenkins.example.com) as `admin` (you can also login with
+Launch the Jenkins Controller:
+
+```bash
+vagrant up --no-destroy-on-error jenkins 2>&1 | tee jenkins.log
+```
+
+See the output to known how to login at the [local Jenkins home page](https://jenkins.example.com) as `admin` (you can also login with
 one of the example accounts, e.g. `alice.doe` and password `password`).
 
 **NB** The Jenkins UI uses the browser locale to format the date and time. In Firefox, you can set the UI Language and the preferred languages for displaying pages (**tip**: to use English with a 24h time format, choose `English (Ireland) [en-ie]` or `English (United Kingdom) [en-gb]`).
 
 **NB** nginx is setup with a self-signed certificate that you have to trust before being able to access the local Jenkins home page.
 
-Run `vagrant up --no-destroy-on-error ubuntu` to launch the Ubuntu agent.
+Launch the Jenkins Agents:
 
-Run `vagrant up --no-destroy-on-error podman-ubuntu` to launch the Podman Ubuntu agent.
+```bash
+vagrant up --no-destroy-on-error ubuntu 2>&1 | tee ubuntu.log
+vagrant up --no-destroy-on-error podman-ubuntu 2>&1 | tee podman-ubuntu.log
+vagrant up --no-destroy-on-error windows 2>&1 | tee windows.log
+vagrant up --no-destroy-on-error macos 2>&1 | tee macos.log
+```
 
-Run `vagrant up --no-destroy-on-error windows` to launch the Windows agent.
-
-Run `vagrant up --no-destroy-on-error macos` to launch the macOS agent. **NB** you first need to download [Xcode_8.1.xip](https://developer.apple.com/download/more/).
+**NB** To use the macos agent you first need to download [Xcode_8.1.xip](https://developer.apple.com/download/more/).
 After provisioning you can delete it, as `Xcode_8.1.cpio.xz` will take its place as a more efficient way to install Xcode.
 
 Email notifications are sent to a local [Mailpit](https://github.com/axllent/mailpit) SMTP server running at localhost:1025 and you can browse them at [http://jenkins.example.com:8025](http://jenkins.example.com:8025).

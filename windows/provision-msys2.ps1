@@ -87,7 +87,7 @@ while ($true) {
 # configure the shell.
 Bash @'
 pacman --noconfirm -Sy make zip unzip tar dos2unix
-pacman --noconfirm -Sy netcat procps
+pacman --noconfirm -Sy netcat procps-ng
 pacman --noconfirm -Sy vim
 
 cat>~/.bash_history<<"EOF"
