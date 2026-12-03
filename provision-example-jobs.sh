@@ -215,6 +215,73 @@ EOF
 
 jgroovy = <<'EOF'
 import jenkins.model.Jenkins
+import hudson.model.FreeStyleProject
+import hudson.model.labels.LabelAtom
+import hudson.plugins.powershell.PowerShell
+import hudson.plugins.timestamper.TimestamperBuildWrapper
+import hudson.tasks.BatchFile
+
+folder = Jenkins.instance.getItem('dump-environment')
+
+project = new FreeStyleProject(folder, 'windows-podman')
+project.assignedLabel = new LabelAtom('windows')
+project.buildWrappersList.add(new TimestamperBuildWrapper())
+project.buildersList.add(new PowerShell(
+'''\
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+trap {
+    Write-Output "ERROR: $_"
+    Write-Output (($_.ScriptStackTrace -split '\\r?\\n') -replace '^(.*)$','ERROR: $1')
+    Write-Output (($_.Exception.ToString() -split '\\r?\\n') -replace '^(.*)$','ERROR EXCEPTION: $1')
+    Exit 1
+}
+
+function Write-Title($title) {
+    Write-Host "`n#`n# $title`n"
+}
+
+Write-Title 'Podman version'
+podman --version
+
+Write-Title 'Podman machine info'
+podman machine info
+
+# create the podman machine when it does not exist.
+$machine = podman machine inspect | ConvertFrom-Json
+if ($LASTEXITCODE -eq 125) {
+    Write-Title 'Podman machine init'
+    podman machine init --now --memory=1024
+    if ($LASTEXITCODE) {
+        throw "podman machine init failed with exit code $LASTEXITCODE"
+    }
+    $machine = podman machine inspect | ConvertFrom-Json
+} elseif ($LASTEXITCODE) {
+    throw "podman machine inspect failed with exit code $LASTEXITCODE"
+}
+
+# start the podman machine when it is stopped.
+if ($machine.State -eq 'stopped') {
+    Write-Title 'Podman machine start'
+    podman machine start
+    if ($LASTEXITCODE) {
+        throw "podman machine start failed with exit code $LASTEXITCODE"
+    }
+}
+
+Write-Title 'Podman run hello-world'
+podman run --rm hello-world
+if ($LASTEXITCODE) {
+    throw "podman run hello-world failed with exit code $LASTEXITCODE"
+}
+''', true, true, null))
+
+folder.add(project, project.name)
+EOF
+
+jgroovy = <<'EOF'
+import jenkins.model.Jenkins
 import org.jenkinsci.plugins.workflow.job.WorkflowJob
 import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition
 

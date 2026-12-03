@@ -34,3 +34,7 @@ dotnet tool install --global dotnet-xunit-to-junit
 
 # install vagrant plugins.
 . .\provision-vagrant-plugins.ps1
+
+# init the podman machine.
+. .\provision-podman-machine.ps1
+

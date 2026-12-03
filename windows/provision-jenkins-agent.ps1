@@ -171,6 +171,7 @@ $acl.AddAccessRule((
             'Allow')))
 Set-Acl $configureJenkinsServiceHome $acl
 Copy-Item C:\vagrant\windows\provision-vagrant-plugins.ps1 $configureJenkinsServiceHome
+Copy-Item C:\vagrant\windows\provision-podman-machine.ps1 $configureJenkinsServiceHome
 Copy-Item C:\vagrant\windows\configure-jenkins-home.ps1 $configureJenkinsServiceHome
 nssm install $configureJenkinsServiceName PowerShell.exe
 nssm set $configureJenkinsServiceName AppParameters `
