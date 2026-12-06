@@ -680,11 +680,9 @@ popd
 jgroovy = <<'EOF'
 import jenkins.model.Jenkins
 import io.jenkins.plugins.chocolatetheme.ChocolateTheme
-import io.jenkins.plugins.darktheme.DarkThemeSystemManagerFactory
 import org.jenkinsci.plugins.simpletheme.CssTextThemeElement
 
 c = Jenkins.instance.getDescriptor("io.jenkins.plugins.thememanager.ThemeManagerPageDecorator")
-//c.theme = new DarkThemeSystemManagerFactory()
 c.theme = new ChocolateTheme()
 c.save()
 
