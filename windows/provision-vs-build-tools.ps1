@@ -2,7 +2,7 @@
 # see https://community.chocolatey.org/packages/netfx-4.8.1-devpack
 choco install -y netfx-4.8.1-devpack
 
-# install the Visual Studio Build Tools 2026 18.11.4.
+# install the Visual Studio Build Tools 2026 18.11.6.
 # see https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-history#release-dates-and-build-numbers
 # see https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes
 # see https://learn.microsoft.com/en-us/visualstudio/install/use-command-line-parameters-to-install-visual-studio?view=visualstudio
@@ -10,8 +10,8 @@ choco install -y netfx-4.8.1-devpack
 # see https://learn.microsoft.com/en-us/visualstudio/install/workload-and-component-ids?view=visualstudio
 # see https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=visualstudio
 # NB update the windbg version in provision-procdump-as-postmortem-debugger.ps1 to match the installed Windows11SDK.26100.
-$archiveUrl = 'https://download.visualstudio.microsoft.com/download/pr/2d4073f5-2775-4a70-8c1d-b50ae62795a7/386b5d9a3d6576eab3772c1ecaa7c107ded38146a9c483f41679c194ae1e63b4/vs_BuildTools.exe'
-$archiveHash = '386b5d9a3d6576eab3772c1ecaa7c107ded38146a9c483f41679c194ae1e63b4'
+$archiveUrl = 'https://download.visualstudio.microsoft.com/download/pr/de74b263-d0cb-4b5f-a2d9-5dd359f70ac4/c37050f44beef8cd016bf7007e10933940da3fc76bcb34d9a509fe26faba66cb/vs_BuildTools.exe'
+$archiveHash = 'c37050f44beef8cd016bf7007e10933940da3fc76bcb34d9a509fe26faba66cb'
 $archiveName = Split-Path $archiveUrl -Leaf
 $archivePath = "$env:TEMP\$archiveName"
 Write-Host 'Downloading the Visual Studio Build Tools Setup Bootstrapper...'
